@@ -3,6 +3,7 @@ import { EventRepository } from "@/repositories/events";
 import { ManagedEvents } from "@/components/managed-events";
 import { eventStatuses } from "@/lib/events";
 import { z } from "zod";
+import Link from "next/link";
 export default async function EventQueue({
   searchParams,
 }: {
@@ -24,6 +25,14 @@ export default async function EventQueue({
   return (
     <div className="page">
       <h1 className="page-title">Event review queue</h1>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <Link className="text-link" href="/check-in">
+          Ticket check-in
+        </Link>
+        <Link className="text-link" href="/admin/payments">
+          Payment reconciliation
+        </Link>
+      </div>
       <form className="mt-6 flex flex-wrap items-end gap-3">
         <div>
           <label htmlFor="status" className="block text-sm">

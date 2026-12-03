@@ -41,6 +41,11 @@ test("landing and authentication screens are usable without horizontal overflow"
 test("visitors are redirected from all protected pages", async ({ page }) => {
   for (const path of [
     "/checkout/11111111-1111-4111-8111-111111111111",
+    "/checkout/11111111-1111-4111-8111-111111111111/tickets",
+    "/dashboard/tickets",
+    "/check-in",
+    "/manage/events/11111111-1111-4111-8111-111111111111/promos",
+    "/admin/payments",
     "/dashboard",
     "/dashboard/host-application",
     "/host",
@@ -57,6 +62,11 @@ test("protected JSON APIs reject anonymous users and do not cache private respon
 }) => {
   for (const path of [
     "/api/reservations/11111111-1111-4111-8111-111111111111",
+    "/api/reservations/11111111-1111-4111-8111-111111111111/tickets",
+    "/api/tickets",
+    "/api/tickets/11111111-1111-4111-8111-111111111111/download",
+    "/api/admission/events",
+    "/api/admin/payments/reconciliation",
     "/api/me",
     "/api/host",
     "/api/host-applications",

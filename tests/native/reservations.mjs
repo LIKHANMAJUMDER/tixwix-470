@@ -6,6 +6,7 @@ import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { verifyCheckout } from "./checkout.mjs";
 const directory = resolve(".qa", `postgres-${randomUUID()}`);
 mkdirSync(directory, { recursive: true });
 const port = Number(process.env.TIXWIX_TEST_PG_PORT ?? 55439);
@@ -55,13 +56,19 @@ const ids = {
   a: randomUUID(),
   b: randomUUID(),
   admin: randomUUID(),
+  other: randomUUID(),
 };
-async function as(user, sql, args = []) {
+async function as(
+  user,
+  sql,
+  args = [],
+  role = user ? "authenticated" : "anon",
+) {
   const c = new Client(config);
   await c.connect();
   try {
     await c.query("begin");
-    await c.query(`set local role ${user ? "authenticated" : "anon"}`);
+    await c.query(`set local role ${role}`);
     await c.query("select set_config('request.jwt.claim.sub',$1,true)", [
       user ?? "",
     ]);
@@ -112,17 +119,19 @@ try {
     "insert into public.user_roles(user_id,role) values($1,'admin')",
     [ids.admin],
   );
-  const application = (
+  for (const user of [ids.host, ids.other]) {
+    const application = (
+      await as(
+        user,
+        "select * from public.submit_host_application('Demo host','demo@example.com','+8801712345678','We organize music and cultural events in Dhaka.')",
+      )
+    )[0];
     await as(
-      ids.host,
-      "select * from public.submit_host_application('Demo host','demo@example.com','+8801712345678','We organize music and cultural events in Dhaka.')",
-    )
-  )[0];
-  await as(
-    ids.admin,
-    "select public.review_host_application($1,'approved',null)",
-    [application.id],
-  );
+      ids.admin,
+      "select public.review_host_application($1,'approved',null)",
+      [application.id],
+    );
+  }
   const input = {
     title: "Reservation Demo",
     description: "Small concert hall with two independent showtimes.",
@@ -396,6 +405,19 @@ try {
       hold(ids.a, past, [seats[2].id]),
       (e) => e.code === "PT409",
     );
+  });
+  await verifyCheckout({
+    owner,
+    rpc,
+    as,
+    ids,
+    hold,
+    check,
+    event,
+    session,
+    second,
+    seats,
+    input,
   });
   console.log(
     `${count} native PostgreSQL checks passed. Auth/Storage scaffolded; no Supabase service integration claimed.`,

@@ -1,10 +1,10 @@
 # TixWix
 
-**CSE470 · Sprint 1 Divisions 1–2 and Sprint 2 Division 1**
+**CSE470 · Sprint 1 Divisions 1–2 and Sprint 2 Divisions 1–2**
 
 TixWix supports **approved host → event draft → correction → resubmission → administrator publication → public discovery**, building on Division 1 registration, roles, host verification and dashboards.
 
-Sprint 1 Division 2 is implemented and its incremental migrations were applied to the development Supabase project `euuastddghdsyodcnfhp`. Sprint 2 Division 1 adds the reservation workflow described below; its new migration has been verified in isolated databases and has not been applied to the shared project. Vercel preview deployment remains pending.
+The Sprint 1 migrations were applied to development Supabase project `euuastddghdsyodcnfhp`. The Sprint 2 handoffs describe verification against isolated databases. Review and apply the Sprint 2 migrations to an isolated demo stack to exercise the reservation and payment workflows. Vercel preview deployment remains pending.
 
 ## Features and scope
 
@@ -14,9 +14,10 @@ Sprint 1 Division 2 is implemented and its incremental migrations were applied t
 - Pending events are read-only. Saving published edits withdraws them atomically; stale/concurrent decisions return 409.
 - Public homepage catalogue, title/category/city/date filters, URL persistence, bounded pagination, starting prices and refreshable details.
 - Server identity checks, protected database roles, RLS, restricted grants, transactional writes and immutable private Storage objects.
+- Session-specific seat and general-admission holds, event-scoped promo campaigns, signed demo payment results, and per-admission QR tickets with one-time check-in.
 - JSON APIs shared by the website and a future Flutter client.
 
-**F1 and the Division 2 F17 event moderation workflow are implemented. F5 remains partial:** price/availability filters and full sorting requirements remain. Separate venue/session/ticket records are **F2–F4 foundations only**. The first editor handles one session and ticket category. Sprint 2 Division 1 adds seating and pending reservations; payment and Flutter screens remain outside the current implementation. See the [reservation handoff](docs/sprint-2-division-1.md) for setup and verification status.
+**F1 and the Division 2 F17 event moderation workflow are implemented. F5 remains partial** because price and availability filters and full sorting remain. Separate venue, session, and ticket records provide the **F2–F4 foundations**. The first editor handles one session and ticket category. Sprint 2 Division 2 implements F8 and F10–F12, with signed demo payments for F9. A real gateway remains outstanding under F9. See the [checkout and admission handoff](docs/sprint-2-division-2.md) for setup, verification, and a faculty demo.
 
 ## Architecture
 
@@ -29,7 +30,7 @@ Next.js 16 App Router, Node.js Route Handlers, TypeScript, React 19, Tailwind CS
 | Business workflows | `src/services`                            |
 | Persistence        | `src/repositories`, `supabase/migrations` |
 
-Authorization never trusts client-submitted roles, owner IDs or editable Auth metadata. The application uses a publishable key and caller identity, with no service-role key. Public output excludes organizer contacts and moderation notes.
+Authorization uses verified caller identity and protected database roles. Most application requests use the publishable key and caller identity. The opt-in demo callback uses a server-only Supabase key after verifying the signature. Public output excludes organizer contacts and moderation notes.
 
 ## Run locally
 
@@ -49,7 +50,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLISHABLE_KEY
 APP_URL=http://127.0.0.1:3000
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Configure this checkout with your local or development Supabase URL and publishable key. The shared project already has the Sprint 1 migrations; the Sprint 2 reservation migration still needs to be applied to your local or isolated development database. Do not reapply creation SQL or reset shared data. For a separate project, apply all migrations in order. See [setup](docs/setup.md) for Auth and administrator bootstrap. Email confirmation remains disabled for this development project.
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000). Configure the application for a local or isolated Supabase project. Use `supabase migration up --local` after starting the local stack. This applies the reservation and checkout migrations in order. See [setup](docs/setup.md) for Auth and administrator bootstrap and the [Sprint 2 Division 2 handoff](docs/sprint-2-division-2.md) for the seed, demo payment settings, and browser checks.
 
 If Node is missing from PATH in this Windows workspace, the verification runtime is in ignored `.qa/node-v24.11.0-win-x64`:
 
@@ -64,6 +65,7 @@ npm run dev
 npm run lint
 npm run typecheck
 npm test
+npm run test:postgres
 npm run build
 npx playwright install chromium
 npm run test:e2e -- --workers=2
@@ -88,6 +90,8 @@ Full instructions: [Division 2 handoff](docs/sprint-1-division-2.md).
 
 | Document                                           | Purpose                                                        |
 | -------------------------------------------------- | -------------------------------------------------------------- |
+| [Sprint 2 Division 2](docs/sprint-2-division-2.md) | Demo payments, promos, tickets, check-in, and API contracts      |
+| [Sprint 2 Division 1](docs/sprint-2-division-1.md) | Seating, preview, and reservation handoff                       |
 | [Division 2 progress](docs/sprint-1-division-2.md) | Scope, migrations, verification and faculty demo               |
 | [Event JSON API](docs/division-2-api.md)           | Endpoints, payloads, errors, permissions and publication rules |
 | [Division 1 handoff](docs/sprint-1-division-1.md)  | Historical account and host-verification record                |
@@ -116,4 +120,4 @@ Implemented by [mercyous14](https://github.com/mercyous14), extending the team's
 
 **Migration:** `supabase/migrations/20261117164313_session_reservations.sql`. Apply it only after reviewing the target database's existing migration history. This session did not modify the shared Supabase database.
 
-Read the [Sprint 2 handoff](docs/sprint-2-division-1.md) for setup, the two-browser demo, API contracts, changed files and the Windows test-path workaround. F6/F7 are implemented with the verification limits above. **F8 remains partial:** payment confirmation, digital tickets and QR check-in belong to Sprint 2 Division 2. The earlier Sprint 1 scope and handoff remain documented above.
+Read the [reservation handoff](docs/sprint-2-division-1.md) for the Division 1 two-browser demo, API contracts, and Windows test-path workaround. F6/F7 are implemented with the verification limits above. The [Division 2 handoff](docs/sprint-2-division-2.md) covers payment confirmation, digital tickets, and QR check-in.

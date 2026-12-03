@@ -65,15 +65,14 @@ export function mutationGuard(request: Request, allowBearer = true) {
       "INVALID_ORIGIN",
     );
 }
-export async function body(request: Request): Promise<unknown> {
+export async function rawBody(request: Request): Promise<Buffer> {
   const limit = 16384;
   if (Number(request.headers.get("content-length") ?? 0) > limit)
     throw new AppError(413, "This request is too large.");
   const reader = request.body?.getReader();
   if (!reader) throw new AppError(400, "A JSON body is required.");
   let size = 0;
-  let text = "";
-  const decoder = new TextDecoder();
+  const chunks: Uint8Array[] = [];
   while (true) {
     const chunk = await reader.read();
     if (chunk.done) break;
@@ -82,9 +81,12 @@ export async function body(request: Request): Promise<unknown> {
       await reader.cancel();
       throw new AppError(413, "This request is too large.");
     }
-    text += decoder.decode(chunk.value, { stream: true });
+    chunks.push(chunk.value);
   }
-  text += decoder.decode();
+  return Buffer.concat(chunks, size);
+}
+export async function body(request: Request): Promise<unknown> {
+  const text = (await rawBody(request)).toString("utf8");
   try {
     return JSON.parse(text);
   } catch {

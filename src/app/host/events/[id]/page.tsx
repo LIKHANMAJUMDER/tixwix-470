@@ -1,4 +1,5 @@
 import { SeatingEditor } from "@/components/seating-editor";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { protectedPage } from "@/services/context";
 import { EventRepository } from "@/repositories/events";
@@ -19,6 +20,14 @@ export default async function EditEvent({
   return (
     <div className="page">
       <h1 className="page-title">Edit event</h1>
+      <div className="mt-4 flex flex-wrap gap-4">
+        <Link className="text-link" href={`/manage/events/${id}/promos`}>
+          Promo campaigns
+        </Link>
+        <Link className="text-link" href={`/check-in?event=${id}`}>
+          Ticket check-in
+        </Link>
+      </div>
       {event.poster && (
         <div className="mt-6 max-w-md">
           <EventPoster event={event} />

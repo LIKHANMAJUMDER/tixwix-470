@@ -32,6 +32,12 @@ export default async function HostDashboard({
       <p className="mt-3 text-muted-foreground">
         Welcome to your organizer workspace.
       </p>
+      <Link
+        href="/check-in"
+        className={`${buttonVariants({ variant: "outline" })} mt-4`}
+      >
+        Ticket check-in
+      </Link>
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 className="text-2xl font-semibold">My Events</h2>

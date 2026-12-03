@@ -24,6 +24,14 @@ export default async function Dashboard({
       <p className="mt-3 text-muted-foreground">
         Your account and organizer journey, in one place.
       </p>
+      {viewer.roles.includes("customer") && (
+        <Link
+          href="/dashboard/tickets"
+          className={`${buttonVariants({ variant: "outline" })} mt-4`}
+        >
+          My tickets
+        </Link>
+      )}
       {params.notice === "access" && (
         <p role="status" className="mt-6 rounded-lg border p-4 text-sm">
           That page requires additional permissions. You can view your current

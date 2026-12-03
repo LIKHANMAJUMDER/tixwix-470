@@ -1,5 +1,15 @@
 import type { Inventory, Reservation } from "./reservations";
 import type { EventDetail, EventRecord, EventReview } from "./events";
+import type {
+  AdmissionEvent,
+  CheckInResult,
+  ConfirmedBooking,
+  PaymentAttempt,
+  PaymentReceipt,
+  PromoCampaign,
+  ReconciliationEntry,
+  Ticket,
+} from "./checkout";
 export type Role = "customer" | "host" | "admin";
 export type ApplicationStatus = "pending" | "approved" | "rejected";
 export type Profile = {
@@ -79,6 +89,57 @@ export type Database = {
       reservation: {
         Args: { p_id: string; p_release: boolean };
         Returns: Reservation;
+      };
+      apply_checkout_promo: {
+        Args: { p_id: string; p_code: string | null };
+        Returns: Reservation;
+      };
+      begin_demo_payment: {
+        Args: { p_id: string; p_key: string; p_quote_version: number };
+        Returns: PaymentAttempt;
+      };
+      playable_demo_payment: {
+        Args: { p_booking: string; p_attempt: string };
+        Returns: PaymentAttempt;
+      };
+      record_demo_callback: {
+        Args: {
+          p_provider_event: string;
+          p_attempt: string;
+          p_booking: string;
+          p_amount: number;
+          p_currency: string;
+          p_outcome: "succeeded" | "failed";
+        };
+        Returns: PaymentReceipt;
+      };
+      list_promos: { Args: { p_event: string }; Returns: PromoCampaign[] };
+      save_promo: {
+        Args: {
+          p_event: string;
+          p_id: string | null;
+          p_version: number | null;
+          p_data: Omit<PromoCampaign, "id" | "event_id" | "version">;
+        };
+        Returns: PromoCampaign;
+      };
+      booking_tickets: { Args: { p_booking: string }; Returns: Ticket[] };
+      owned_ticket: { Args: { p_ticket: string }; Returns: Ticket };
+      confirmed_bookings: {
+        Args: { p_page: number };
+        Returns: ConfirmedBooking[];
+      };
+      admission_events: {
+        Args: Record<never, never>;
+        Returns: AdmissionEvent[];
+      };
+      check_in_ticket: {
+        Args: { p_event: string; p_session: string; p_code: string };
+        Returns: CheckInResult;
+      };
+      reconciliation_queue: {
+        Args: { p_page: number };
+        Returns: ReconciliationEntry[];
       };
       assign_seating: {
         Args: {

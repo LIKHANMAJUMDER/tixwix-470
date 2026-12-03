@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { PaymentAttempt, Reconciliation } from "./checkout";
 export const checkoutSchema = z
   .object({
     session_id: z.string().uuid(),
@@ -67,11 +68,22 @@ export type Reservation = {
   id: string;
   event_id: string;
   session_id: string;
-  state: "pending" | "canceled" | "expired";
+  event_title: string;
+  venue_name: string | null;
+  starts_at: string | null;
+  state: "pending" | "canceled" | "expired" | "confirmed";
   expires_at: string;
   created_at: string;
+  confirmed_at: string | null;
+  checkout_open: boolean;
+  subtotal_minor: number;
+  discount_minor: number;
   total_minor: number;
   currency: "BDT";
+  promo_code: string | null;
+  quote_version: number;
+  payment: PaymentAttempt | null;
+  reconciliation: Reconciliation | null;
   server_now: string;
   items: {
     id: string;

@@ -4,6 +4,7 @@ import { protectedPage } from "@/services/context";
 import { EventRepository } from "@/repositories/events";
 import { EventInfo, EventHistory } from "@/components/event-info";
 import { EventReviewForm } from "@/components/event-review-form";
+import Link from "next/link";
 export default async function ReviewEvent({
   params,
 }: {
@@ -21,6 +22,14 @@ export default async function ReviewEvent({
         {event.status.replaceAll("_", " ")}
       </p>
       <EventInfo event={event} />
+      <div className="my-6 flex flex-wrap gap-4">
+        <Link className="text-link" href={`/manage/events/${id}/promos`}>
+          Promo campaigns
+        </Link>
+        <Link className="text-link" href={`/check-in?event=${id}`}>
+          Ticket check-in
+        </Link>
+      </div>
       {event.status === "pending_review" && (
         <EventReviewForm key={event.version} id={id} version={event.version} />
       )}
