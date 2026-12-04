@@ -16,6 +16,10 @@ import {
   startPayment,
   ticketDownload,
 } from "@/controllers/checkout";
+import {
+  refundProviderCallback,
+  updateBookingCare,
+} from "@/controllers/post-purchase";
 import type { Ticket } from "@/lib/checkout";
 
 const origin = "https://tixwix.example";
@@ -77,6 +81,77 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe("checkout HTTP workflows (mocked Supabase RPCs)", () => {
+  it("accepts only refund-domain signatures for the exact refund callback bytes", async () => {
+    const raw =
+      "\n" +
+      JSON.stringify({
+        provider_reference: payload.provider_event_id,
+        refund_id: attempt,
+        amount_minor: 23333,
+        currency: "BDT",
+        outcome: "uncertain",
+      });
+    const send = (body: string, signed: string) =>
+      refundProviderCallback(
+        new Request(`${origin}/api/refunds/demo/callback`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-tixwix-demo-refund-signature": signed,
+          },
+          body,
+        }),
+      );
+    const signed = signature("tixwix.refund:" + raw);
+    expect((await send(raw, signature(raw))).status).toBe(401);
+    expect((await send(raw + "\n", signed)).status).toBe(401);
+    expect(mocks.serviceRpc).not.toHaveBeenCalled();
+    expect((await send(raw, signed)).status).toBe(200);
+    expect(mocks.serviceRpc).toHaveBeenCalledWith("record_refund_callback", {
+      p_reference: payload.provider_event_id,
+      p_refund: attempt,
+      p_amount: 23333,
+      p_currency: "BDT",
+      p_outcome: "uncertain",
+    });
+  });
+
+  it("passes only the validated refund selection to the owner-scoped RPC", async () => {
+    const selected = {
+      action: "refund",
+      idempotency_key: attempt,
+      ticket_ids: [attempt],
+      mode: "voluntary",
+      amount_minor: 23333,
+      change_id: null,
+      customer_id: "forged-owner",
+    };
+    expect(
+      (
+        await updateBookingCare(
+          mutation(selected, "https://foreign.example"),
+          booking,
+        )
+      ).status,
+    ).toBe(403);
+    expect(mocks.customerRpc).not.toHaveBeenCalled();
+    mocks.customerRpc.mockResolvedValueOnce({
+      data: { id: attempt },
+      error: null,
+    });
+    expect((await updateBookingCare(mutation(selected), booking)).status).toBe(
+      200,
+    );
+    expect(mocks.customerRpc).toHaveBeenCalledWith("request_refund", {
+      p_booking: booking,
+      p_key: attempt,
+      p_tickets: [attempt],
+      p_mode: "voluntary",
+      p_amount: 23333,
+      p_change: null,
+    });
+  });
+
   it("verifies the exact signed bytes before calling the service-only RPC, including a zero BDT total", async () => {
     const raw = " \n" + callbackBody + "\n";
     const response = await callback(raw);
@@ -121,7 +196,11 @@ describe("checkout HTTP workflows (mocked Supabase RPCs)", () => {
     expect(
       (
         await startPayment(
-          mutation({ idempotency_key: attempt, quote_version: 1 }),
+          mutation({
+            idempotency_key: attempt,
+            quote_version: 1,
+            refund_policy_id: attempt,
+          }),
           booking,
         )
       ).status,

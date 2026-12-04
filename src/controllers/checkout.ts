@@ -127,6 +127,11 @@ export function ticketDownload(request: Request, id: string) {
   return endpoint(async () => {
     const service = await workflow(request);
     const ticket = await service.ticket(idSchema.parse(id));
+    if (ticket.status !== "valid" || !ticket.code)
+      throw new AppError(
+        409,
+        "This ticket is currently unavailable for admission.",
+      );
     return new Response(await ticketDocument(ticket), {
       headers: {
         "Content-Type": "text/html; charset=utf-8",

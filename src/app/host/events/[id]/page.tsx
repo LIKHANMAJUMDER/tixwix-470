@@ -24,6 +24,9 @@ export default async function EditEvent({
         <Link className="text-link" href={`/manage/events/${id}/promos`}>
           Promo campaigns
         </Link>
+        <Link className="text-link" href={`/host/events/${id}/operations`}>
+          Schedule and refund policy
+        </Link>
         <Link className="text-link" href={`/check-in?event=${id}`}>
           Ticket check-in
         </Link>

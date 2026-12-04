@@ -32,6 +32,7 @@ export class CheckoutService {
       booking,
       input.idempotency_key,
       input.quote_version,
+      input.refund_policy_id,
     );
   }
   async pay(

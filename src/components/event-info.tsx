@@ -71,6 +71,7 @@ export function EventInfo({ event }: { event: EventDetail }) {
           {event.sessions.map((s) => (
             <p key={s.id}>
               {dhakaDate(s.starts_at)} – {dhakaDate(s.ends_at)}
+              {s.canceled_at && " · Canceled"}
             </p>
           ))}
         </section>

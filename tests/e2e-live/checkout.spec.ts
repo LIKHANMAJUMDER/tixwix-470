@@ -65,11 +65,13 @@ test("a customer buys three discounted admissions and a host checks in by code a
     await buyer.getByRole("button", { name: "Apply", exact: true }).click();
     const payment = buyer.getByRole("region", { name: "Payment", exact: true });
     await expect(payment.getByText("BDT 700", { exact: true })).toBeVisible();
+    await buyer.getByRole("checkbox", { name: /I accept the/ }).check();
     await buyer.getByRole("button", { name: "Start demo payment" }).click();
     await buyer.getByRole("button", { name: "Simulate failure" }).click();
     await expect(
       buyer.getByText("Demo payment failed", { exact: true }),
     ).toBeVisible();
+    await buyer.getByRole("checkbox", { name: /I accept the/ }).check();
     await buyer.getByRole("button", { name: "Retry demo payment" }).click();
     await buyer.getByRole("button", { name: "Simulate success" }).click();
     await expect(

@@ -1,3 +1,4 @@
+import type { RefundPolicy } from "./post-purchase";
 import { z } from "zod";
 import type { PaymentAttempt, Reconciliation } from "./checkout";
 export const checkoutSchema = z
@@ -54,6 +55,7 @@ export type Inventory = {
   session_id: string;
   server_now: string;
   eligible: boolean;
+  canceled?: boolean;
   preview: string | null;
   seats: Seat[];
   categories: {
@@ -82,6 +84,8 @@ export type Reservation = {
   currency: "BDT";
   promo_code: string | null;
   quote_version: number;
+  refund_policy?: RefundPolicy | null;
+  session_canceled?: boolean;
   payment: PaymentAttempt | null;
   reconciliation: Reconciliation | null;
   server_now: string;

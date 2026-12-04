@@ -1,3 +1,12 @@
+import type {
+  BookingCare,
+  EventOperations,
+  Notice,
+  RefundPolicy,
+  RefundRecord,
+  ReviewQueues,
+  WaitlistEntry,
+} from "./post-purchase";
 import type { Inventory, Reservation } from "./reservations";
 import type { EventDetail, EventRecord, EventReview } from "./events";
 import type {
@@ -76,6 +85,107 @@ export type Database = {
     };
     Views: { event_details: { Row: EventDetail; Relationships: [] } };
     Functions: {
+      list_waitlist: {
+        Args: { p_page: number; p_entry: string | null };
+        Returns: WaitlistEntry[];
+      };
+      join_waitlist: {
+        Args: { p_session: string; p_category: string; p_quantity: number };
+        Returns: WaitlistEntry;
+      };
+      respond_to_waitlist: {
+        Args: { p_entry: string; p_action: string };
+        Returns: WaitlistEntry;
+      };
+      booking_care: { Args: { p_booking: string }; Returns: BookingCare };
+      request_legacy_review: {
+        Args: { p_booking: string };
+        Returns: BookingCare;
+      };
+      review_legacy_refund: {
+        Args: {
+          p_booking: string;
+          p_action: string;
+          p_cutoff: number;
+          p_percent: number;
+          p_note: string;
+        };
+        Returns: Record<string, unknown>;
+      };
+      request_refund: {
+        Args: {
+          p_booking: string;
+          p_key: string;
+          p_tickets: string[];
+          p_mode: string;
+          p_amount: number;
+          p_change: string | null;
+        };
+        Returns: RefundRecord;
+      };
+      playable_refund: {
+        Args: { p_booking: string; p_refund: string };
+        Returns: RefundRecord;
+      };
+      record_refund_callback: {
+        Args: {
+          p_reference: string;
+          p_refund: string;
+          p_amount: number;
+          p_currency: string;
+          p_outcome: string;
+        };
+        Returns: RefundRecord;
+      };
+      resolve_refund: {
+        Args: {
+          p_refund: string;
+          p_outcome: string;
+          p_note: string;
+          p_reference: string;
+        };
+        Returns: RefundRecord;
+      };
+      accept_reschedule: {
+        Args: { p_booking: string; p_change: string };
+        Returns: BookingCare;
+      };
+      event_operations: { Args: { p_event: string }; Returns: EventOperations };
+      save_refund_policy: {
+        Args: {
+          p_event: string;
+          p_expected: string;
+          p_hours: number;
+          p_percent: number;
+        };
+        Returns: RefundPolicy;
+      };
+      change_schedule: {
+        Args: {
+          p_event: string;
+          p_key: string;
+          p_session: string | null;
+          p_action: string;
+          p_reason: string;
+          p_new_start: string | null;
+          p_expected: Record<
+            string,
+            { revision: number; starts_at: string; ends_at: string | null }
+          >;
+        };
+        Returns: EventOperations;
+      };
+      run_waitlist_sweep: { Args: { p_limit: number }; Returns: number };
+      deliver_notices: {
+        Args: { p_limit: number };
+        Returns: Record<string, number>;
+      };
+      notification_inbox: { Args: { p_page: number }; Returns: Notice[] };
+      read_notification: {
+        Args: { p_id: string };
+        Returns: { id: string; read_at: string };
+      };
+      post_purchase_review: { Args: { p_page: number }; Returns: ReviewQueues };
       session_availability: { Args: { p_session: string }; Returns: Inventory };
       create_reservation: {
         Args: {
@@ -95,7 +205,12 @@ export type Database = {
         Returns: Reservation;
       };
       begin_demo_payment: {
-        Args: { p_id: string; p_key: string; p_quote_version: number };
+        Args: {
+          p_id: string;
+          p_key: string;
+          p_quote_version: number;
+          p_policy: string;
+        };
         Returns: PaymentAttempt;
       };
       playable_demo_payment: {

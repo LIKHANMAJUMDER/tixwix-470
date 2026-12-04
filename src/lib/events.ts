@@ -29,7 +29,12 @@ export type EventRecord = {
 };
 export type EventDetail = EventRecord & {
   venue: { name: string; address: string; city: string } | null;
-  sessions: { id: string; starts_at: string | null; ends_at: string | null }[];
+  sessions: {
+    id: string;
+    starts_at: string | null;
+    ends_at: string | null;
+    canceled_at?: string | null;
+  }[];
   tickets: {
     id: string;
     name: string;

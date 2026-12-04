@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { WaitlistJoin } from "@/components/waitlist";
 import { bdt, dhakaDate, type EventDetail } from "@/lib/events";
 import {
   checkoutSchema,
@@ -24,7 +25,17 @@ function readRetry(key: string) {
   }
 }
 export function SeatBooking({ event }: { event: EventDetail }) {
-  const [session, setSession] = useState(event.sessions[0]?.id ?? "");
+  const sessions = [...event.sessions].sort(
+    (a, b) =>
+      Date.parse(a.starts_at ?? "") - Date.parse(b.starts_at ?? "") ||
+      Number(!a.starts_at) - Number(!b.starts_at) ||
+      a.id.localeCompare(b.id),
+  );
+  const [session, setSession] = useState(
+    () =>
+      (sessions.find((candidate) => !candidate.canceled_at) ?? sessions[0])
+        ?.id ?? "",
+  );
   const [inventory, setInventory] = useState<Inventory | null>(null),
     [selected, setSelected] = useState<string[]>([]),
     [quantities, setQuantities] = useState<Record<string, number>>({}),
@@ -191,9 +202,10 @@ export function SeatBooking({ event }: { event: EventDetail }) {
             reset();
           }}
         >
-          {event.sessions.map((s) => (
+          {sessions.map((s) => (
             <option key={s.id} value={s.id}>
               {dhakaDate(s.starts_at)}
+              {s.canceled_at && " · Canceled"}
             </option>
           ))}
         </select>
@@ -206,7 +218,9 @@ export function SeatBooking({ event }: { event: EventDetail }) {
           </p>
           {!current.eligible && (
             <p role="status">
-              This session is no longer accepting reservations.
+              {current.canceled
+                ? "This session has been canceled."
+                : "This session is no longer accepting reservations."}
             </p>
           )}
           {current.seats.length > 0 ? (
@@ -336,6 +350,9 @@ export function SeatBooking({ event }: { event: EventDetail }) {
           >
             {busy ? "Reserving…" : "Continue to checkout"}
           </Button>
+          {current.eligible && (
+            <WaitlistJoin key={current.session_id} inventory={current} />
+          )}
         </>
       ) : (
         <p>Availability is loading or temporarily unavailable.</p>

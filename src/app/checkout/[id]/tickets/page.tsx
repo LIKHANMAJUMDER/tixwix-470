@@ -1,4 +1,8 @@
 import Image from "next/image";
+import { BookingCare } from "@/components/booking-care";
+import { PostPurchaseRepository } from "@/repositories/post-purchase";
+import { PostPurchaseService } from "@/services/post-purchase";
+import { demoPaymentsEnabled } from "@/services/demo-payments";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { admissionLabel, idSchema, ticketCode } from "@/lib/checkout";
@@ -29,9 +33,15 @@ export default async function BookingTickets({
   const cards = await Promise.all(
     tickets.map(async (ticket) => ({
       ticket,
-      qr: await ticketQr(ticket.code),
+      qr: ticket.code ? await ticketQr(ticket.code) : null,
     })),
   );
+  const care = tickets.length
+    ? await new PostPurchaseService(
+        new PostPurchaseRepository(db),
+        viewer,
+      ).booking(id)
+    : null;
   return (
     <div className="page">
       <Link href={`/checkout/${id}`} className="text-link">
@@ -52,6 +62,7 @@ export default async function BookingTickets({
       ) : (
         <p className="mt-4">Tickets appear after payment confirmation.</p>
       )}
+      {care && <BookingCare id={id} care={care} demo={demoPaymentsEnabled()} />}
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(({ ticket, qr }, index) => (
           <article
@@ -65,30 +76,38 @@ export default async function BookingTickets({
             {ticket.status === "canceled" && (
               <p className="text-destructive">Canceled</p>
             )}
+            {ticket.status === "refund_pending" && <p>Refund in progress</p>}
+            {ticket.status === "schedule_hold" && (
+              <p>Admission paused for the schedule change</p>
+            )}
             {ticket.checked_in_at && (
               <p className="subtle">
                 Checked in {dhakaDate(ticket.checked_in_at)} (Asia/Dhaka)
               </p>
             )}
-            <Image
-              src={qr}
-              unoptimized
-              alt={`Admission QR for ${admissionLabel(ticket)}`}
-              width={384}
-              height={384}
-              className="mx-auto h-auto w-full max-w-52"
-            />
-            <p className="w-full break-all text-center font-mono text-sm">
-              {ticketCode(ticket.code)}
-            </p>
-            <a
-              href={`/api/tickets/${ticket.id}/download`}
-              download
-              aria-label={`Download ticket ${index + 1}`}
-              className={`${buttonVariants({ variant: "outline" })} mt-3`}
-            >
-              Download ticket
-            </a>
+            {qr && (
+              <>
+                <Image
+                  src={qr}
+                  unoptimized
+                  alt={`Admission QR for ${admissionLabel(ticket)}`}
+                  width={384}
+                  height={384}
+                  className="mx-auto h-auto w-full max-w-52"
+                />
+                <p className="w-full break-all text-center font-mono text-sm">
+                  {ticketCode(ticket.code)}
+                </p>
+                <a
+                  href={`/api/tickets/${ticket.id}/download`}
+                  download
+                  aria-label={`Download ticket ${index + 1}`}
+                  className={`${buttonVariants({ variant: "outline" })} mt-3`}
+                >
+                  Download ticket
+                </a>
+              </>
+            )}
           </article>
         ))}
       </div>

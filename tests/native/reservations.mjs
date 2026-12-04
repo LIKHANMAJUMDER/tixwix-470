@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { verifyCheckout } from "./checkout.mjs";
+import { verifyPostPurchase } from "./post-purchase.mjs";
 const directory = resolve(".qa", `postgres-${randomUUID()}`);
 mkdirSync(directory, { recursive: true });
 const port = Number(process.env.TIXWIX_TEST_PG_PORT ?? 55439);
@@ -419,6 +420,7 @@ try {
     seats,
     input,
   });
+  await verifyPostPurchase({ owner, rpc, as, ids, hold, check });
   console.log(
     `${count} native PostgreSQL checks passed. Auth/Storage scaffolded; no Supabase service integration claimed.`,
   );

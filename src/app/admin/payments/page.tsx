@@ -23,6 +23,9 @@ export default async function Payments({
       <Link className="text-link" href="/admin/events">
         Event review queue
       </Link>
+      <Link className="text-link ml-4" href="/admin/post-purchase">
+        Refund and notification review
+      </Link>
       <h1 className="page-title mt-4">Payment reconciliation</h1>
       <p className="mt-3 text-muted-foreground">
         Verified demo results that require an administrator to review.

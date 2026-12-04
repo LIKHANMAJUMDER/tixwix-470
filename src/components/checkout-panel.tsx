@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { reconciliationMessages } from "@/lib/checkout";
 import { mutate } from "@/lib/client-api";
+import { policyTerms } from "@/lib/post-purchase";
 import { bdt, dhakaDate } from "@/lib/events";
 import type { Reservation } from "@/lib/reservations";
 
@@ -32,6 +33,7 @@ export function CheckoutPanel({
   demo: boolean;
 }) {
   const router = useRouter();
+  const [acceptedPolicy, setAcceptedPolicy] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, refresh] = useTransition();
   const [message, setMessage] = useState("");
@@ -42,11 +44,13 @@ export function CheckoutPanel({
   );
   const retry = useRef<{
     version: number;
+    policy: string;
     previous: string | null;
     key: string;
   }>(null);
   const path = `/api/reservations/${booking.id}`;
   const payment = booking.payment;
+  const policy = booking.refund_policy;
   const activeAttempt = payment?.state === "pending";
   const pending = booking.state === "pending";
   const payable = pending && booking.checkout_open && remaining > 0;
@@ -114,20 +118,24 @@ export function CheckoutPanel({
   }
 
   function startPayment() {
+    if (!policy || acceptedPolicy !== policy.id) return;
     const previous = payment?.id ?? null;
     if (
       !retry.current ||
       retry.current.version !== booking.quote_version ||
-      retry.current.previous !== previous
+      retry.current.previous !== previous ||
+      retry.current.policy !== policy.id
     )
       retry.current = {
         version: booking.quote_version,
+        policy: policy.id,
         previous,
         key: crypto.randomUUID(),
       };
     void action("/payment-attempts", {
       idempotency_key: retry.current.key,
       quote_version: booking.quote_version,
+      refund_policy_id: policy.id,
     });
   }
 
@@ -140,6 +148,9 @@ export function CheckoutPanel({
       <p className="subtle">
         {booking.venue_name} · {dhakaDate(booking.starts_at)} (Asia/Dhaka)
       </p>
+      {booking.session_canceled && (
+        <p className="mt-2 font-medium">This session has been canceled.</p>
+      )}
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)]">
         <section className="panel space-y-5" aria-label="Reservation">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -212,6 +223,20 @@ export function CheckoutPanel({
               <dd>{bdt(booking.total_minor)}</dd>
             </div>
           </dl>
+          {policy && (
+            <div className="space-y-1 text-sm">
+              <h3 className="font-medium">
+                {policy.demo_default
+                  ? "Demo default refund policy"
+                  : `Refund policy · Version ${policy.version}`}
+              </h3>
+              <p>{policyTerms(policy)}</p>
+              <p>
+                Organizer cancellations and declined reschedules refund unused
+                admissions at their full paid amount.
+              </p>
+            </div>
+          )}
           <p className="text-sm font-medium">
             {payment ? paymentStatus[payment.state] : "No payment attempt yet"}
           </p>
@@ -278,11 +303,31 @@ export function CheckoutPanel({
                   </Button>
                 </div>
               ) : (
-                <Button disabled={locked} onClick={startPayment}>
-                  {payment?.state === "failed"
-                    ? "Retry demo payment"
-                    : "Start demo payment"}
-                </Button>
+                <>
+                  {policy && (
+                    <label className="flex items-start gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={acceptedPolicy === policy.id}
+                        onChange={(event) =>
+                          setAcceptedPolicy(
+                            event.target.checked ? policy.id : null,
+                          )
+                        }
+                      />
+                      <span>I accept the refund policy above.</span>
+                    </label>
+                  )}
+                  <Button
+                    disabled={locked || !policy || acceptedPolicy !== policy.id}
+                    onClick={startPayment}
+                  >
+                    {payment?.state === "failed"
+                      ? "Retry demo payment"
+                      : "Start demo payment"}
+                  </Button>
+                </>
               )}
             </div>
           )}

@@ -1,6 +1,6 @@
 # TixWix
 
-**CSE470 · Sprint 1 Divisions 1–2 and Sprint 2 Divisions 1–2**
+**CSE470 · Sprint 1 Divisions 1–2, Sprint 2 Divisions 1–2, and Sprint 3 Division 1**
 
 TixWix supports **approved host → event draft → correction → resubmission → administrator publication → public discovery**, building on Division 1 registration, roles, host verification and dashboards.
 
@@ -15,6 +15,7 @@ The Sprint 1 migrations were applied to development Supabase project `euuastddgh
 - Public homepage catalogue, title/category/city/date filters, URL persistence, bounded pagination, starting prices and refreshable details.
 - Server identity checks, protected database roles, RLS, restricted grants, transactional writes and immutable private Storage objects.
 - Session-specific seat and general-admission holds, event-scoped promo campaigns, signed demo payment results, and per-admission QR tickets with one-time check-in.
+- Customer cancellations and refunds, operational session changes, timed waitlist offers, and an in-app inbox. See the [Sprint 3 handoff](docs/sprint-3-division-1.md) for demo and worker setup.
 - JSON APIs shared by the website and a future Flutter client.
 
 **F1 and the Division 2 F17 event moderation workflow are implemented. F5 remains partial** because price and availability filters and full sorting remain. Separate venue, session, and ticket records provide the **F2–F4 foundations**. The first editor handles one session and ticket category. Sprint 2 Division 2 implements F8 and F10–F12, with signed demo payments for F9. A real gateway remains outstanding under F9. See the [checkout and admission handoff](docs/sprint-2-division-2.md) for setup, verification, and a faculty demo.

@@ -53,6 +53,7 @@ export const savePromoSchema = z
 export const startPaymentSchema = z.object({
   idempotency_key: idSchema,
   quote_version: version,
+  refund_policy_id: idSchema,
 });
 export const demoOutcome = z.enum(["succeeded", "failed"]);
 export const demoCallbackSchema = z.strictObject({
@@ -133,7 +134,7 @@ export type Ticket = {
   is_numbered: boolean;
   admission_number: number;
   code: string;
-  status: "valid" | "canceled";
+  status: "valid" | "canceled" | "refund_pending" | "schedule_hold";
   checked_in_at: string | null;
 };
 

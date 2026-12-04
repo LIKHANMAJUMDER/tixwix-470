@@ -9,7 +9,7 @@ import type {
 } from "@/lib/checkout";
 import { AppError } from "@/lib/errors";
 
-function result<T>({
+export function checkoutResult<T>({
   data,
   error,
 }: {
@@ -52,24 +52,30 @@ export class CheckoutRepository {
   constructor(readonly db: SupabaseClient<Database>) {}
 
   async applyPromo(booking: string, code: string | null) {
-    return result(
+    return checkoutResult(
       await this.db.rpc("apply_checkout_promo", {
         p_id: booking,
         p_code: code,
       }),
     );
   }
-  async startPayment(booking: string, key: string, quoteVersion: number) {
-    return result(
+  async startPayment(
+    booking: string,
+    key: string,
+    quoteVersion: number,
+    policy: string,
+  ) {
+    return checkoutResult(
       await this.db.rpc("begin_demo_payment", {
         p_id: booking,
         p_key: key,
         p_quote_version: quoteVersion,
+        p_policy: policy,
       }),
     );
   }
   async playablePayment(booking: string, attempt: string) {
-    return result(
+    return checkoutResult(
       await this.db.rpc("playable_demo_payment", {
         p_booking: booking,
         p_attempt: attempt,
@@ -77,7 +83,7 @@ export class CheckoutRepository {
     );
   }
   async recordPayment(event: z.infer<typeof demoCallbackSchema>) {
-    return result(
+    return checkoutResult(
       await this.db.rpc("record_demo_callback", {
         p_provider_event: event.provider_event_id,
         p_attempt: event.attempt_id,
@@ -89,10 +95,10 @@ export class CheckoutRepository {
     );
   }
   async campaigns(event: string) {
-    return result(await this.db.rpc("list_promos", { p_event: event }));
+    return checkoutResult(await this.db.rpc("list_promos", { p_event: event }));
   }
   async saveCampaign(event: string, input: z.infer<typeof savePromoSchema>) {
-    return result(
+    return checkoutResult(
       await this.db.rpc("save_promo", {
         p_event: event,
         p_id: input.id,
@@ -102,19 +108,23 @@ export class CheckoutRepository {
     );
   }
   async bookingTickets(booking: string) {
-    return result(await this.db.rpc("booking_tickets", { p_booking: booking }));
+    return checkoutResult(
+      await this.db.rpc("booking_tickets", { p_booking: booking }),
+    );
   }
   async ticket(id: string) {
-    return result(await this.db.rpc("owned_ticket", { p_ticket: id }));
+    return checkoutResult(await this.db.rpc("owned_ticket", { p_ticket: id }));
   }
   async confirmedBookings(page: number) {
-    return result(await this.db.rpc("confirmed_bookings", { p_page: page }));
+    return checkoutResult(
+      await this.db.rpc("confirmed_bookings", { p_page: page }),
+    );
   }
   async admissionEvents() {
-    return result(await this.db.rpc("admission_events"));
+    return checkoutResult(await this.db.rpc("admission_events"));
   }
   async checkIn(input: z.infer<typeof admissionSchema>) {
-    return result(
+    return checkoutResult(
       await this.db.rpc("check_in_ticket", {
         p_event: input.event_id,
         p_session: input.session_id,
@@ -123,6 +133,8 @@ export class CheckoutRepository {
     );
   }
   async reconciliation(page: number) {
-    return result(await this.db.rpc("reconciliation_queue", { p_page: page }));
+    return checkoutResult(
+      await this.db.rpc("reconciliation_queue", { p_page: page }),
+    );
   }
 }

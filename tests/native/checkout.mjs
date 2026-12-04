@@ -40,7 +40,12 @@ export async function verifyCheckout({
   const apply = (user, booking, code) =>
     rpc(user, "apply_checkout_promo", [booking.id, code]);
   const start = (user, booking, key = randomUUID()) =>
-    rpc(user, "begin_demo_payment", [booking.id, key, booking.quote_version]);
+    rpc(user, "begin_demo_payment", [
+      booking.id,
+      key,
+      booking.quote_version,
+      booking.refund_policy.id,
+    ]);
   const get = (user, booking, release = false) =>
     rpc(user, "reservation", [booking.id, release]);
   const tickets = (user, booking) => rpc(user, "booking_tickets", [booking.id]);

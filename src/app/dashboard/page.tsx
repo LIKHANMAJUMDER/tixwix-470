@@ -32,6 +32,20 @@ export default async function Dashboard({
           My tickets
         </Link>
       )}
+      <Link
+        href="/dashboard/notifications"
+        className={`${buttonVariants({ variant: "outline" })} ml-2 mt-4`}
+      >
+        Notifications
+      </Link>
+      {viewer.roles.includes("customer") && (
+        <Link
+          href="/dashboard/waitlist"
+          className={`${buttonVariants({ variant: "outline" })} ml-2 mt-4`}
+        >
+          My waitlist
+        </Link>
+      )}
       {params.notice === "access" && (
         <p role="status" className="mt-6 rounded-lg border p-4 text-sm">
           That page requires additional permissions. You can view your current

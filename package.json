@@ -16,6 +16,7 @@
     "test:e2e": "playwright test",
     "test:e2e:live": "playwright test --config playwright.live.config.ts",
     "test:postgres": "node tests/native/reservations.mjs",
+    "worker:post-purchase": "node --env-file-if-exists=.env.local scripts/post-purchase-worker.mjs",
     "test:preview": "node scripts/verify-preview.mjs"
   },
   "dependencies": {
